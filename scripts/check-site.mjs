@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { globSync, readFileSync, statSync } from "node:fs";
+import jsQR from "jsqr";
+import { PNG } from "pngjs";
 import { chromium } from "playwright-core";
 
 const origin = "https://cultivation.space";
@@ -27,6 +29,27 @@ function localFile(url) {
   return files.get(path.endsWith("/") ? path + "index.html" : path);
 }
 
+async function checkDonationCodes(page) {
+  const field = id => page.locator("#" + id).innerText();
+  const bank = [
+    "BCD", "002", "1", "SCT", await field("bic"), await field("account"),
+    (await field("iban")).replaceAll(" ", ""), "", "", "", await field("reference"),
+  ].join("\n");
+  const paypal = await page.locator(".donation-method a").getAttribute("href");
+  assert(paypal.startsWith("https://www.paypal.com/donate/?hosted_button_id="));
+  const codes = await page.locator(".donation-method img").all();
+  assert.equal(codes.length, 2);
+  for (const [index, expected] of [bank, paypal].entries()) {
+    const src = await codes[index].evaluate(img => img.src);
+    const png = readFileSync(localFile(src));
+    const legacy = index === 0 ? "public/img/qr.png" : "public/img/paypal.png";
+    assert(png.equals(readFileSync(legacy)), "Outdated QR image at " + legacy);
+    const { data, width, height } = PNG.sync.read(png);
+    const decoded = jsQR(new Uint8ClampedArray(data), width, height);
+    assert.equal(decoded?.data, expected, "Donation code differs from the visible details");
+  }
+}
+
 const defaultChannel = process.platform === "win32" ? "msedge" : "chrome";
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || defaultChannel });
 try {
@@ -50,6 +73,7 @@ try {
   for (const path of pages) {
     const url = origin + path;
     await page.goto(url);
+    if (path === "/donate/") await checkDonationCodes(page);
     const title = await page.title();
     const meta = name => page.locator('meta[name="' + name + '"],meta[property="' + name + '"]').getAttribute("content");
     const description = await meta("description");

@@ -1,6 +1,9 @@
 {{ define "main" }}
-<div class="container py-5">
-  <p>{{ i18n "notFound" }}</p>
-  <a href="{{ site.Home.RelPermalink }}">Return to the homepage</a>
+<div class="container reading-width py-5">
+  <p>We couldn’t find the page you requested. Check the address or use the links below.</p>
+  <div class="home-actions">
+    <a class="button-cta" href="{{ site.Home.RelPermalink }}">Return home</a>
+    <a class="button-ghost" href="{{ "features/" | relURL }}">Explore the space</a>
+  </div>
 </div>
 {{ end }}

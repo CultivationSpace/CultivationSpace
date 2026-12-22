@@ -1,12 +1,6 @@
 {{- $image := resources.Get (strings.TrimPrefix "/" .Destination) -}}
 {{- if $image -}}
-  {{- $width := $image.Width -}}
-  {{- $height := $image.Height -}}
-  {{- if in (slice "/img/paypal.png" "/img/qr.png") .Destination -}}
-    {{- /* Keep each QR module sharp on high-density screens. */ -}}
-    {{- $image = $image.Resize (printf "%dx nearestNeighbor" (mul $width 3)) -}}
-  {{- end -}}
-  <img src="{{ $image.RelPermalink }}" width="{{ $width }}" height="{{ $height }}" alt="{{ .PlainText }}" loading="lazy" decoding="async">
+  <img src="{{ $image.RelPermalink }}" width="{{ $image.Width }}" height="{{ $image.Height }}" alt="{{ .PlainText }}" loading="lazy" decoding="async">
 {{- else -}}
   <img src="{{ .Destination }}" alt="{{ .PlainText }}" loading="lazy" decoding="async">
 {{- end -}}

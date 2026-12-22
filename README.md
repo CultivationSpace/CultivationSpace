@@ -15,6 +15,8 @@ npm run dev
 Edit pages in `content/`, FAQs in `data/faq.yml` and styles in `assets/css/`.
 For gallery additions, place the full-size WebP in `static/img/gallery/` following the existing numbering and add its number and description to `data/gallery.yml`. Hugo generates the thumbnails and social preview.
 
+Update donation details in the `[params]` section of `content/donate.md`. Hugo generates the visible instructions and both QR codes from those fields. The tests decode the published images and compare them with the bank details and PayPal link.
+
 ## Production checks
 
 ```sh

@@ -21,7 +21,7 @@
       </div>
     </div>
   {{ else }}
-    <div class="container page-heading{{ if .IsPage }} reading-width{{ end }}">
+    <div class="container page-heading{{ if or .IsPage (eq .Kind "404") }} reading-width{{ end }}">
       <h1>{{ .Title }}</h1>
     </div>
   {{ end }}

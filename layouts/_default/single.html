@@ -6,7 +6,7 @@
   {{ end }}
   {{ .Content }}
   {{ if eq .Section "features" }}
-    <a href="{{ .Parent.RelPermalink }}">Explore all features</a>
+    <a class="back-link" href="{{ .Parent.RelPermalink }}"><span aria-hidden="true">←</span> Explore all features</a>
   {{ end }}
 </article>
 {{ end }}

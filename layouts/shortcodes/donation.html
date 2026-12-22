@@ -1,0 +1,36 @@
+{{- $data := .Page.Params -}}
+{{- $bank := eq (.Get 0) "bank" -}}
+{{- $payload := $data.paypal -}}
+{{- $path := "img/paypal.png" -}}
+{{- $alt := "Scan to donate through PayPal" -}}
+{{- if $bank -}}
+  {{- /* EPC069-12. Leave amount, purpose and structured reference empty. */ -}}
+  {{- $payload = delimit (slice "BCD" "002" "1" "SCT" $data.bic $data.account (replace $data.iban " " "") "" "" "" $data.reference) "\n" -}}
+  {{- $path = "img/qr.png" -}}
+  {{- $alt = "Scan to fill in the bank transfer details" -}}
+{{- end -}}
+{{- $qr := images.QR $payload (dict "level" "medium" "scale" 8) -}}
+{{- /* Keep the original direct image URLs available as well as the fingerprinted versions. */ -}}
+{{- $alias := resources.Copy $path $qr -}}
+{{- $publish := $alias.Publish -}}
+{{- $size := div $qr.Width 2 -}}
+<div class="donation-method">
+  {{ if $bank }}
+    <div>
+      <p>Include the reference below so your donation can be allocated to Cultivation Space.</p>
+      <dl class="transfer-details">
+        <dt>Account holder</dt><dd id="account">{{ $data.account }}</dd>
+        <dt>IBAN</dt><dd id="iban">{{ $data.iban }}</dd>
+        <dt>BIC</dt><dd id="bic">{{ $data.bic }}</dd>
+        <dt>Reference</dt><dd id="reference"><strong>{{ $data.reference }}</strong></dd>
+        <dt>Bank</dt><dd>{{ $data.bank }}</dd>
+      </dl>
+    </div>
+  {{ else }}
+    <a class="button-cta" href="{{ $data.paypal }}" target="_blank" rel="noopener noreferrer">Donate through PayPal</a>
+  {{ end }}
+  <figure>
+    <img src="{{ ($alias | fingerprint).RelPermalink }}" width="{{ $size }}" height="{{ $size }}" alt="{{ $alt }}">
+    <figcaption>{{ if $bank }}Scan with your banking app{{ else }}Scan for PayPal{{ end }}</figcaption>
+  </figure>
+</div>
