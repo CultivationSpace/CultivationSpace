@@ -6,7 +6,12 @@ function setMenu(open) {
   toggle.setAttribute("aria-expanded", String(open));
 }
 
-toggle.addEventListener("click", () => setMenu(toggle.getAttribute("aria-expanded") !== "true"));
+toggle.addEventListener("click", (event) => {
+  const opening = toggle.getAttribute("aria-expanded") !== "true";
+  setMenu(opening);
+  // Keyboard activation should reach the links even when Tab skips anchors.
+  if (opening && event.detail === 0) menu.querySelector("a")?.focus();
+});
 menu.addEventListener("click", () => setMenu(false));
 function dismissMenu(event) {
   if (!menu.contains(event.target) && !toggle.contains(event.target)) setMenu(false);

@@ -112,13 +112,54 @@ try {
     console.log("Passed", path);
   }
 
-  await page.setViewportSize({ width: 390, height: 844 });
+  // Exercise the actual hover cascade, which a static page audit cannot see.
+  await page.setViewportSize({ width: 1555, height: 515 });
+  await page.goto(origin + "/book/");
+  const booking = page.locator("#menu-items [aria-current]");
+  await booking.hover();
+  assert(await booking.evaluate(a => a.matches(":hover")));
+  assert.equal(await booking.evaluate(a => getComputedStyle(a).backgroundColor), "rgba(0, 0, 0, 0)");
+
   await page.goto(origin);
   const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())["@graph"];
   assert.equal(graph.find(node => node["@type"] === "FAQPage").mainEntity.length, await page.locator("details").count());
+  for (const link of await page.locator("nav a, .home-actions a, #report a, #expect a, #location a").all()) {
+    if (!await link.isVisible()) continue;
+    await link.hover();
+    const contrast = await link.evaluate(a => {
+      // Resolve transparent link backgrounds against the closest solid surface.
+      const channels = color => color.match(/[\d.]+/g).map(Number);
+      function luminance(rgb) {
+        return rgb.slice(0, 3).reduce((sum, channel, index) => {
+          const v = channel / 255;
+          const linear = v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+          return sum + linear * [0.2126, 0.7152, 0.0722][index];
+        }, 0);
+      }
+      let background = 1;
+      for (let el = a; el; el = el.parentElement) {
+        const rgb = channels(getComputedStyle(el).backgroundColor);
+        if (rgb[3] === 0) continue;
+        background = luminance(rgb);
+        break;
+      }
+      const text = luminance(channels(getComputedStyle(a).color));
+      return (Math.max(text, background) + 0.05) / (Math.min(text, background) + 0.05);
+    });
+    assert(contrast >= 4.5, "Low hover contrast on " + await link.getAttribute("href"));
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator("#hamburger").focus();
+  await page.keyboard.press("Enter");
+  assert(await page.locator("#menu-items a").first().evaluate(a => a === document.activeElement));
+  await page.keyboard.press("Escape");
+  assert(await page.locator("#hamburger").evaluate(button => button === document.activeElement));
+
   const photos = page.locator(".gallery-thumb");
   const viewer = page.locator("#viewer");
-  assert(await photos.count() > 0);
+  const count = await photos.count();
+  assert(count > 0);
   await photos.first().focus();
   await page.keyboard.press("Enter");
   assert(await viewer.isVisible());
@@ -127,6 +168,26 @@ try {
   assert.equal(await viewer.locator("img").getAttribute("src"), await photos.last().evaluate(a => a.href));
   await viewer.locator("#next").click();
   assert.equal(await viewer.locator("img").getAttribute("src"), await photos.first().evaluate(a => a.href));
+  for (const [width, height] of [[1945, 1265], [1280, 720], [568, 320], [320, 568], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    for (let i = 0; i < count; i++) {
+      const fits = await viewer.evaluate(async (dialog, expected) => {
+        await dialog.querySelector("img").decode();
+        const box = dialog.getBoundingClientRect();
+        const children = [...dialog.querySelectorAll("img, button, p")];
+        return dialog.querySelector("p").textContent.startsWith(expected) &&
+          dialog.scrollHeight <= dialog.clientHeight && dialog.scrollWidth <= dialog.clientWidth &&
+          box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth &&
+          children.every(el => {
+            const rect = el.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && rect.left >= box.left - 1 &&
+              rect.right <= box.right + 1 && rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1;
+          });
+      }, (i + 1) + " / " + count + " ");
+      assert(fits, "Lightbox caption or layout failure at " + width + "x" + height + " on photo " + (i + 1));
+      await page.keyboard.press("ArrowRight");
+    }
+  }
   await page.keyboard.press("Escape");
   assert(!(await viewer.isVisible()));
   assert(await photos.first().evaluate(a => a === document.activeElement));

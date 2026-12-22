@@ -117,13 +117,20 @@ a:hover {
 
 nav .nav-link {
   display: inline-block;
+  color: var(--ink);
   font-weight: 600;
   text-transform: lowercase;
   border-bottom: 2px solid transparent;
 }
 
 nav .nav-link:is(:hover, :focus-visible, [aria-current]) {
+  color: var(--dark-teal);
   border-color: var(--teal);
+}
+
+nav .nav-link:focus-visible {
+  outline: 3px solid var(--dark-teal);
+  box-shadow: none;
 }
 
 #hamburger {
@@ -159,7 +166,7 @@ nav .nav-link:is(:hover, :focus-visible, [aria-current]) {
     top: 100%;
     right: 0;
     width: min(100%, 22rem);
-    max-height: 65dvh;
+    max-height: min(65dvh, 100dvh - 5rem);
     overflow-y: auto;
     background: white;
     padding: 0.5rem;
@@ -170,6 +177,7 @@ nav .nav-link:is(:hover, :focus-visible, [aria-current]) {
 
   #menu-items a {
     display: block;
+    min-height: 44px;
     padding: 0.75rem 1rem;
     border: 0;
     border-radius: 0.4rem;
@@ -205,7 +213,7 @@ nav .nav-link:is(:hover, :focus-visible, [aria-current]) {
     border-radius: 0.5rem;
   }
 
-  #menu-items li:last-child a:hover {
+  #menu-items li:last-child a:is(:hover, :focus-visible) {
     background: var(--accent);
   }
 }
@@ -268,6 +276,7 @@ nav .nav-link:is(:hover, :focus-visible, [aria-current]) {
 
 .button-cta, .button-ghost {
   display: inline-block;
+  max-width: 100%;
   border-radius: 0.5rem;
   padding: 0.75rem clamp(0.75rem, 3vw, 1.5rem);
   font-weight: 600;
@@ -280,20 +289,21 @@ nav .nav-link:is(:hover, :focus-visible, [aria-current]) {
   background: var(--mint);
 }
 
-.button-cta {
-  text-underline-offset: 0.18em;
-  text-decoration-thickness: 1px;
-}
-
-a:hover {
+.button-cta:is(:hover, :focus-visible) {
   background: var(--accent);
+  color: var(--dark-teal);
 }
 
 .button-ghost {
   border-color: currentColor;
 }
 
-.button-ghost:hover, #report .button-cta {
+.button-ghost:is(:hover, :focus-visible) {
+  background: #e2faf4;
+  color: var(--dark-teal);
+}
+
+#report .button-cta {
   background: var(--dark-teal);
   color: white;
 }
@@ -309,12 +319,7 @@ a:hover {
   margin-bottom: 0;
 }
 
-#report .button-cta {
-  text-underline-offset: 0.18em;
-  text-decoration-thickness: 1px;
-}
-
-a:hover {
+#report .button-cta:is(:hover, :focus-visible) {
   background: var(--ink);
 }
 
@@ -341,42 +346,57 @@ a:hover {
 
 html:has(#viewer[open]) {
   overflow: hidden;
+  scrollbar-gutter: auto;
 }
 
 #viewer {
   margin: auto;
-  width: fit-content;
   padding: 0;
-  border: none;
+  border: 0;
   background: transparent;
   color: white;
-  max-width: 94vw;
-  max-height: 96dvh;
+  width: min(100% - 2rem, 1750px);
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  overflow: clip;
+}
+
+#viewer[open] {
+  display: grid;
+  /* Let the caption wrap and the buttons keep their full touch targets. */
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: clamp(0.5rem, 1.6dvh, 1rem);
+  justify-items: center;
 }
 
 #viewer::backdrop {
-  background: rgb(0 0 0 / 92%);
+  background: #101415;
 }
 
 #viewer img {
   display: block;
-  margin: 0 auto 1rem;
-  width: min(94vw, max(15rem, 150dvh - 14rem), 1750px);
+  width: auto;
+  height: auto;
   aspect-ratio: 3 / 2;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
+  border-radius: 0.375rem;
 }
 
 #viewer p {
-  max-width: min(90vw, 65ch);
-  min-height: 3.2em;
+  max-width: 65ch;
+  min-height: 2.8em;
+  line-height: 1.4;
   text-wrap: balance;
-  margin: 0.75rem auto 0;
+  margin: 0;
   text-align: center;
 }
 
 @media (max-width: 400px) {
   #viewer p {
-    min-height: 4.8em;
+    min-height: 4.2em;
   }
 }
 
@@ -387,6 +407,7 @@ html:has(#viewer[open]) {
   border: none;
   border-radius: 0.25rem;
   min-height: 44px;
+  min-width: 44px;
 }
 
 #viewer button:focus-visible {
@@ -451,7 +472,7 @@ footer {
   background: var(--mint);
 }
 
-#viewer button:hover, #hamburger:hover {
+#viewer button:is(:hover, :focus-visible), #hamburger:is(:hover, :focus-visible) {
   background: var(--mint);
 }
 
