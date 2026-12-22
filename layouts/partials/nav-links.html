@@ -1,0 +1,5 @@
+{{ range .links }}
+  <li class="nav-item ms-lg-4">
+    <a class="nav-link text-dark" href="{{ .URL | relURL }}"{{ if eq $.page.RelPermalink .URL }} aria-current="page"{{ end }}>{{ .Name }}</a>
+  </li>
+{{ end }}

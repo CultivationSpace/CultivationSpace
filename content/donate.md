@@ -1,5 +1,6 @@
 +++
 title = "Donate"
+description = "Support Cultivation Space in Berlin by bank transfer or PayPal. Find payment details, the donation reference and information about receipts."
 +++
 
 As a non-profit, Cultivation Space solely relies on donations and funding from our partners. If you find value in the space and want to support us you can do so by donations via wire transfer:
@@ -24,7 +25,7 @@ You can also donate to PayPal if you can't do bank transfers (we prefer bank tra
 
 ![QR code for PayPal](/img/paypal.png)
 
-https://www.paypal.com/donate/?hosted_button_id=42Z2TBLMKP3LU
+[Donate through PayPal](https://www.paypal.com/donate/?hosted_button_id=42Z2TBLMKP3LU)
 
 ## Merch
 

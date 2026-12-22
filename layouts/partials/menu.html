@@ -1,24 +1,17 @@
-<div class="container-fluid pt-4">
-    <div id="menu" class="container">
-      <nav class="navbar navbar-expand-lg justify-content-between align-items-center" aria-label="Primary">
-        <a aria-label="Cultivation Space Logo" class="navbar-brand" href="{{ .Site.BaseURL }}">
-          <img class="img-fluid" src="{{ .Site.BaseURL }}/img/logo.svg" alt="Cultivation Space logo" width="250px" height="auto">
-        </a>
-
-        <label for="hamburger">&#9776;</label>
-        <input type="checkbox" id="hamburger"/>
-
-        <div id="menu-items" class="collapse navbar-collapse flex-grow-0 mt-lg-0 mt-4">
-          <ul class="navbar-nav align-items-lg-center">
-            {{- $firstUrlElement := print "/" (index (split .RelPermalink "/") 1) "/" -}}
-            {{- range .Site.Menus.main -}}
-            <li class="nav-item ms-0 ms-lg-4">
-              <a class="nav-link text-dark {{ if eq ($firstUrlElement|lower) (.URL|lower) }}active{{end}}" {{ if eq
-                ($firstUrlElement|lower) (.URL|lower) }}aria-current="page" {{end}} href="{{ .URL | relURL }}">{{ .Name }}</a>
-            </li>
-            {{ end }}
-          </ul>
-        </div>
-      </nav>
+<div class="container" id="menu">
+  <nav class="navbar navbar-expand-lg justify-content-between" aria-label="Primary">
+    <a class="navbar-brand" href="{{ site.Home.RelPermalink }}">
+      <img class="img-fluid" src="{{ "img/logo.svg" | relURL }}" alt="Cultivation Space home" width="250" height="30">
+    </a>
+    <button id="hamburger" type="button" aria-label="Toggle navigation" aria-controls="menu-items" aria-expanded="false">
+      <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M2 5h20"/><path d="M2 12h20"/><path d="M2 19h20"/>
+      </svg>
+    </button>
+    <div id="menu-items" class="navbar-collapse flex-grow-0">
+      <ul class="navbar-nav align-items-lg-center">
+        {{ partial "nav-links.html" (dict "page" . "links" site.Menus.main) }}
+      </ul>
     </div>
+  </nav>
 </div>

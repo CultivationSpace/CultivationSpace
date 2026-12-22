@@ -1,80 +1,35 @@
 baseURL = 'https://cultivation.space/'
 title = 'Cultivation Space'
-
-defaultContentLanguage = "en"
-languageCode = 'en-us'
-
-rssLimit  = 300
-copyright = "Some rights reserved. Unless otherwise noted, content on this page is under a Creative Commons license."
-
-archetypeDir = "archetypes"
-contentDir   = "content"
-dataDir      = "data"
-layoutDir    = "layouts"
-publishDir   = "public"
-
-buildDrafts  = false
-buildFuture  = false
-buildExpored = false
-canonifyURLs = true
-
+locale = 'en-US'
 enableRobotsTXT = true
-enableGitInfo   = true
-enableEmoji     = true
-enableMissingTranslationPlaceholders = true
-disableRSS     = false
-disableSitemap = false
-disable404     = false
+disableKinds = ['taxonomy', 'term']
 disableHugoGeneratorInject = true
 
-pluralizeListTitles = false
-paginate = 8
-
-[author]
-  name = "Cultivation Space"
-  email = "space@techcultivation.org"
-
-[markup]
-  [markup.goldmark]
-    [markup.goldmark.renderer]
-      unsafe = true
-    [markup.goldmark.extensions]
-      definitionList = true
-      footnote = true
-
-[taxonomies]
-  tag      = "tags"
-  category = "categories"
-
 [params]
-  dateform        = "Jan 2, 2006"
-  dateformShort   = "Jan 2"
-  dateformNum     = "2006-01-02"
-  dateformNumTime = "2006-01-02 15:04"
+  description = "Explore Cultivation Space in Berlin-Wedding, a donation-funded workspace for activists, journalists and artists working on projects for the common good."
 
- # Metadata mostly used in document's head
-  description = "Cultivation Space is a workspace where activists, journalists and artists meet to work on projects for the common good. We rely on donations and take no profit."
-  keywords = ""
-  images = ["img/default.png"]
+[params.favicon.color]
+  mask = "#328378"
 
-  # Prefix of link to the git commit detail page. GitInfo must be enabled.
-  gitUrl = "https://github.com/CultivationSpace/CultivationSpace/commit/"
-
-  # Integrate Javascript files or stylesheets by adding the url to the external assets or by
-  # linking local files with their path relative to the static folder, e.g. "css/styles.css"
-  customCSS = []
-  customJS  = []
-
-  justifyContent = false
-
-   # Colors for favicons
-  [params.favicon.color]
-    mask = "#328378"
-    msapplication = "#328378"
+[module]
+  [[module.mounts]]
+    source = "assets"
+    target = "assets"
+  [[module.mounts]]
+    source = "static/img"
+    target = "assets/img"
+  [[module.mounts]]
+    source = "node_modules/bootstrap/dist/css/bootstrap.css"
+    target = "assets/css/bootstrap.css"
+  [[module.mounts]]
+    source = "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
+    target = "assets/fonts/inter.woff2"
+  [[module.mounts]]
+    source = "node_modules/@fontsource-variable/inter/LICENSE"
+    target = "assets/fonts/inter-license.txt"
 
 [languages]
   [languages.en]
-    subtitle  = ""
     weight    = 1
     copyright = 'Some rights reserved. Unless otherwise noted, content on this page is under a <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener" title="License"> Creative Commons license</a>.'
   [[languages.en.menu.main]]
@@ -100,21 +55,5 @@ paginate = 8
   [[languages.en.menu.footer]]
     identifier = "imprint"
     name       = "Imprint"
-    url        = "/imprint"
+    url        = "/imprint/"
     weight     = "1"
-
-[privacy]
-  [privacy.instagram]
-    disable = false
-    simple = true
-  [privacy.x]
-    disable = false
-    enableDNT = true
-    simple = false
-  [privacy.vimeo]
-    disable = false
-    enableDNT = true
-    simple = false
-  [privacy.youtube]
-    disable = false
-    privacyEnhanced = true

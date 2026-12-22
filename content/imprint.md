@@ -1,5 +1,6 @@
 +++
 title = "Imprint"
+description = "Legal and contact information for the Center for the Cultivation of Technology, the Berlin nonprofit behind Cultivation Space."
 +++
 
 Center for the Cultivation of Technology\

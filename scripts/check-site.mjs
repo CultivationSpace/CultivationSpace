@@ -1,0 +1,136 @@
+import assert from "node:assert/strict";
+import { globSync, readFileSync, statSync } from "node:fs";
+import { chromium } from "playwright-core";
+
+const origin = "https://cultivation.space";
+const files = new Map();
+for (const path of globSync("**/*", { cwd: "public" })) {
+  const file = "public/" + path;
+  const stat = statSync(file);
+  if (!stat.isFile()) continue;
+  assert(stat.size > 0, "Empty file " + file);
+  files.set("/" + path.replaceAll("\\", "/"), file);
+}
+
+const pages = [...files.keys()].filter(p => p.endsWith(".html")).map(p => p.replace(/index\.html$/, ""));
+const sitemap = readFileSync("public/sitemap.xml", "utf8");
+const indexed = pages.filter(p => p !== "/404.html").map(p => origin + p);
+assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]).sort(), indexed.sort());
+assert(readFileSync("public/robots.txt", "utf8").includes("Sitemap: " + origin + "/sitemap.xml"));
+for (const path of ["/", "/book/", "/coc/", "/donate/", "/imprint/", "/features/",
+  "/features/community/", "/features/non-profit/", "/features/workspace/", "/404.html"]) {
+  assert(pages.includes(path), "Missing page " + path);
+}
+
+function localFile(url) {
+  const path = decodeURIComponent(new URL(url).pathname);
+  return files.get(path.endsWith("/") ? path + "index.html" : path);
+}
+
+const defaultChannel = process.platform === "win32" ? "msedge" : "chrome";
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || defaultChannel });
+try {
+  const page = await browser.newPage({ reducedMotion: "reduce", viewport: { width: 320, height: 740 } });
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", msg => { if (msg.type() === "error") errors.push(msg.text()); });
+
+  // Use the production origin but serve only files from this build.
+  await page.route("**/*", route => {
+    const url = new URL(route.request().url());
+    const file = url.origin === origin && localFile(url);
+    if (file) return route.fulfill({ path: file });
+    errors.push("Unexpected request " + url);
+    return route.abort();
+  });
+
+  const titles = new Set();
+  const descriptions = new Set();
+  for (const path of pages) {
+    const url = origin + path;
+    await page.goto(url);
+    const title = await page.title();
+    const meta = name => page.locator('meta[name="' + name + '"],meta[property="' + name + '"]').getAttribute("content");
+    const description = await meta("description");
+    assert(title && !titles.has(title), "Missing or duplicate title on " + path);
+    assert(description && !descriptions.has(description), "Missing or duplicate description on " + path);
+    titles.add(title);
+    descriptions.add(description);
+    assert.equal(await page.locator("h1").count(), 1);
+    if (path === "/404.html") {
+      assert.equal(await meta("robots"), "noindex");
+    } else {
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), url);
+      assert.equal(await page.locator('meta[name="robots"][content*="noindex"]').count(), 0);
+    }
+    assert.equal(await meta("og:url"), url);
+    assert.equal(await meta("twitter:card"), "summary_large_image");
+    assert.equal(await meta("og:image:width"), "1200");
+    assert.equal(await meta("og:image:height"), "630");
+    for (const prefix of ["og:", "twitter:"]) {
+      assert.equal(await meta(prefix + "title"), title);
+      assert.equal(await meta(prefix + "description"), description);
+      const image = await meta(prefix + "image");
+      assert(image.startsWith(origin + "/") && localFile(image), "Missing preview " + image);
+      assert(await meta(prefix + "image:alt"));
+    }
+
+    const links = await page.locator("a,link").evaluateAll(nodes => nodes.map(n => n.href));
+    for (const href of links) {
+      const target = new URL(href);
+      assert.notEqual(target.hostname, "cultivationspace.github.io");
+      if (target.origin === origin) assert(localFile(href), "Broken link " + href);
+    }
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await Promise.all([...document.images].filter(img => img.src).map(img => {
+        img.loading = "eager";
+        return img.decode();
+      }));
+    });
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 840 });
+      const toggle = page.locator("#hamburger");
+      const menu = page.locator("#menu-items");
+      assert.equal(await toggle.isVisible(), width < 992);
+      assert.equal(await menu.isVisible(), width >= 992);
+      if (width < 992) {
+        const heading = page.locator("h1");
+        const before = await heading.boundingBox();
+        await toggle.click();
+        assert.deepEqual(await heading.boundingBox(), before, "Menu shifted content on " + path);
+        assert(await menu.isVisible());
+        assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await page.keyboard.press("Escape");
+        assert(!(await menu.isVisible()));
+      }
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path + " overflows at " + width);
+    }
+    assert.deepEqual(errors, []);
+    console.log("Passed", path);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(origin);
+  const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())["@graph"];
+  assert.equal(graph.find(node => node["@type"] === "FAQPage").mainEntity.length, await page.locator("details").count());
+  const photos = page.locator(".gallery-thumb");
+  const viewer = page.locator("#viewer");
+  assert(await photos.count() > 0);
+  await photos.first().focus();
+  await page.keyboard.press("Enter");
+  assert(await viewer.isVisible());
+  await viewer.locator("img").evaluate(img => img.decode());
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(await viewer.locator("img").getAttribute("src"), await photos.last().evaluate(a => a.href));
+  await viewer.locator("#next").click();
+  assert.equal(await viewer.locator("img").getAttribute("src"), await photos.first().evaluate(a => a.href));
+  await page.keyboard.press("Escape");
+  assert(!(await viewer.isVisible()));
+  assert(await photos.first().evaluate(a => a === document.activeElement));
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}

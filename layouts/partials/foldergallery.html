@@ -1,12 +1,19 @@
-{{ $path := print "static/img/gallery" }}
-{{ range (readDir $path) }}
-    {{- $thumbext := "" }}
-    {{- $isthumb := .Name | findRE ($thumbext | printf "%s\\.") }}<!-- is the current file a thumbnail image? -->
-    {{- $isimg := lower .Name | findRE "\\.(gif|jpg|jpeg|tiff|png|bmp|webp)" }}<!-- is the current file an image? -->
-    {{- if $isimg }}
-    {{- $thumb := .Name | replaceRE "(\\.)" ($thumbext | printf "%s.") }}
-    <div class="col-xl-4 col-6 mb-3">
-        <img class="img-fluid" loading="lazy" src="/img/gallery/{{ $thumb }}" alt="{{ $thumb }}">
-    </div>
-    {{- end }}
+{{ range hugo.Data.gallery }}
+  {{ $image := resources.Get (printf "img/gallery/Cultivation Space Berlin-%d.webp" .number) }}
+  {{ $thumb := $image.Resize "480x webp q76" }}
+  <div class="col-md-4 col-6">
+    <a class="gallery-thumb" href="{{ $image.RelPermalink }}">
+      <img loading="lazy" decoding="async" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}"
+           src="{{ $thumb.RelPermalink }}" alt="{{ .alt }}">
+    </a>
+  </div>
 {{ end }}
+<dialog id="viewer" aria-label="Gallery">
+  <img alt="">
+  <div class="d-flex justify-content-center gap-3">
+    <button type="button" aria-label="Previous photo" id="previous">←</button>
+    <button type="button" autofocus id="close-viewer">Close</button>
+    <button type="button" aria-label="Next photo" id="next">→</button>
+  </div>
+  <p aria-live="polite"></p>
+</dialog>

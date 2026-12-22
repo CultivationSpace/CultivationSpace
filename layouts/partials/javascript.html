@@ -1,9 +1,2 @@
-{{ $main := resources.Get "js/main.js" }}
-{{ $secureJS := slice $main | resources.Concat "bundle.js" | resources.Minify | resources.Fingerprint "sha256" }}
-<script src="{{ $secureJS.RelPermalink }}" integrity="{{ $secureJS.Data.Integrity }}"></script>
-
-{{ range $val := $.Site.Params.customJS }}
-{{ if gt (len $val) 0 }}
-<script src="{{ $val }}"></script>
-{{ end }}
-{{ end }}
+{{ $js := resources.Get "js/main.js" | minify | fingerprint }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>

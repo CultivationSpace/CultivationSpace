@@ -1,0 +1,10 @@
+{{ $inter := resources.Get "fonts/inter.woff2" | fingerprint }}
+{{ $license := resources.Get "fonts/inter-license.txt" }}
+{{ $publish := $license.Publish }}
+<link rel="preload" href="{{ $inter.RelPermalink }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ "fonts/sora/sora-v10-latin-600.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+{{ $bootstrap := resources.Get "css/bootstrap.css" }}
+{{ if hugo.IsProduction }}{{ $bootstrap = $bootstrap | css.PostCSS }}{{ end }}
+{{ $fonts := resources.Get "css/fonts.css" | resources.ExecuteAsTemplate "fonts.css" $inter }}
+{{ $styles := slice $bootstrap $fonts (resources.Get "css/custom.css") | resources.Concat "main.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $styles.RelPermalink }}">

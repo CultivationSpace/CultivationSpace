@@ -1,70 +1,66 @@
 {{ define "main" }}
-<main>
-    <div class="container-fluid py-5">
-        <div class="container">
-            <section id="expect" class="row justify-content-between align-items-center my-5">
-                <h2 class="text-center custom-text mb-5">What to expect</h2>
-                {{ range where .Site.RegularPages "Section" "features" }}
-                    <div class="col-xl-3 col-12 mb-xl-0 mb-4">
-                        <img class="img-fluid mb-4" src="img/{{ .Page.Params.icon }}" alt="{{ .Page.Params.title }}">
-                        <h3>{{ .Page.Params.title }}</h3>
-                        <p>{{ .Page.Params.description }}</p>
-                    </div>
+    <div class="container home-sections">
+        <section id="expect" class="row justify-content-between">
+            <h2 class="text-center custom-text">What to expect</h2>
+            {{ range where .Site.RegularPages "Section" "features" }}
+                <div class="col-lg-4 feature">
+                    <img class="img-fluid mb-4" src="{{ printf "img/%s" .Params.icon | relURL }}" width="64" height="64" alt="" loading="lazy" decoding="async">
+                    <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+                    <p>{{ .Description }}</p>
+                </div>
+            {{ end }}
+        </section>
+        <section id="gallery" class="row justify-content-center align-items-center">
+            <h2 class="text-center custom-text">Gallery</h2>
+            {{ partial "foldergallery" . }}
+        </section>
+        <section id="report" class="row justify-content-between align-items-center mx-0">
+            <div class="col-xl-8 col-12 mb-xl-0 mb-4">
+                <p class="title">Report</p>
+                <h2>Hacking the New Normal</h2>
+                <p>Hacker- and makerspaces are melting pots of people from different countries, with different backgrounds and experiences, though different risk assessments concerning Covid-19 are now adding to the challenge of getting such a diverse community to work together.</p>
+                <p>The demand for these spaces remains high and highlighted the importance of the social aspect of in-person gatherings.</p>
+            </div>
+            <div class="col-xl-3 col-12 text-center">
+                <a class="button-cta" href="{{ "files/Hacking The New Normal - Digital Report.pdf" | relURL }}" rel="noopener noreferrer" target="_blank">English report (PDF)</a>
+            </div>
+        </section>
+        <section id="location" class="row justify-content-center align-items-center">
+            <img class="section-icon mb-3" src="{{ "img/icon-color.svg" | relURL }}" width="66" height="59" loading="lazy" alt="">
+            <h2 class="text-center custom-text">Where to find us</h2>
+            <div class="col-md-5">
+                <p><span class="fw-bold">Cultivation Space</span><br />
+                    Gottschedstrasse 4<br />
+                    exRotaprint Aufgang 4<br />
+                    13357 Berlin<br />
+                    Germany<br />
+                </p>
+            </div>
+            <div class="col-md-5">
+                <p>Please introduce yourself first by sending an email to <a href="mailto:space@techcultivation.org">space@techcultivation.org</a> and we can figure out when you want to visit the space. Please note that we have no staff and we can't guarantee any opening times for the space.
+                </p>
+            </div>
+        </section>
+        <section id="faq" class="row justify-content-center align-items-center">
+            <img class="section-icon mb-3" src="{{ "img/icon-color.svg" | relURL }}" width="66" height="59" loading="lazy" alt="">
+            <h2 class="text-center custom-text">Frequently Asked Questions</h2>
+            <div class="col-lg-10">
+                {{ range hugo.Data.faq }}
+                <details>
+                    <summary>{{ .question }} {{ partial "fontawesome.html" "solid/chevron-down" }}</summary>
+                    <p>{{ .answer | markdownify }}</p>
+                </details>
                 {{ end }}
-            </section>
-            <section id="gallery" class="row justify-content-between align-items-center my-5 py-5">
-                <h2 class="text-center custom-text mb-5">Gallery</h2>
-                {{ partial "foldergallery" }}
-            </section>
-            <section id="report" class="row justify-content-between align-items-center mt-5 pb-5 mx-0">
-                <div class="col-xl-8 col-12 mb-xl-0 mb-4">
-                    <p class="title">Report</p>
-                    <h2>Hacking the New Normal</h2>
-                    <p>Hacker- and makerspaces are melting pots of people from different countries, with different backgrounds and experiences, though different risk assessments concerning Covid-19 are now adding to the challenge of getting such a diverse community to work together.</p>
-                    <p>The demand for these spaces remains high and highlighted the importance of the social aspect of in-person gatherings.</p>
-                </div>
-                <div class="col-xl-3 col-12 text-center">
-                    <a class="button-cta" href="files/Hacking The New Normal - Digital Report.pdf" rel="noopener noreferrer" target="_blank">English Report</a>
-                </div>
-            </section>
-            <section id="location" class="row justify-content-center align-items-center py-5">
-                <img class="mb-3" src="img/icon-color.svg" style="width: 75px !important;" alt="">
-                <h2 class="text-center custom-text mb-5">Where to find us</h2>
-                <div class="col-xl-4 col-12">
-                    <p><span class="fw-bold">Cultivation Space</span><br />
-                        Gottschedstrasse 4<br />
-                        exRotaprint Aufgang 4<br />
-                        13357 Berlin<br />
-                        Germany<br />
-                    </p>
-                </div>
-                <div class="col-xl-4 col-12">
-                    <p>Please introduce yourself first by sending an email to <a href="mailto:space@techcultivation.org">space@techcultivation.org</a> and we can figure out when you want to visit the space. Please note that we have no staff and we can't guarantee any opening times for the space.
-                    </p>
-                </div>
-            </section>
-            <section id="faq" class="row justify-content-center align-items-center py-5">
-                <img class="mb-3" src="img/icon-color.svg" style="width: 75px !important;" alt="">
-                <h2 class="text-center custom-text mb-5">Frequently Asked Questions</h2>
-                <div class="col-xl-10 col-12">
-                    {{ range hugo.Data.faq }}
-                    <details>
-                        <summary>{{ .question }} {{ partial "fontawesome.html" "solid/chevron-down" }}</summary>
-                        <p>{{ .answer | markdownify }}</p>
-                    </details>
-                    {{ end }}
-                </div>
-            </section>
-            <section id="supporters" class="row justify-content-center align-items-center py-5">
-                <h2 class="text-center custom-text mb-5">Supporters</h2>
-                <div class="col-xl-3 col-lg-6 col-md-6 col-12 text-center mb-xl-0 mb-4">
-                    <img src="img/tech-cultivation.svg" alt="Tech Cultivation logo">
-                </div>
-                <div class="col-xl-3 col-lg-6 col-md-6 col-12 text-center">
-                    <img src="img/deutsche.svg" alt="">
-                </div>
-            </section>
-        </div>
+            </div>
+        </section>
+        <section id="supporters" class="row justify-content-center align-items-center">
+            <h2 class="text-center custom-text">Supporters</h2>
+            <div class="col-xl-3 col-lg-6 col-md-6 col-12 text-center mb-md-0 mb-4">
+                <img class="img-fluid" src="{{ "img/tech-cultivation.svg" | relURL }}" width="261" height="62" loading="lazy" alt="Tech Cultivation logo">
+            </div>
+            <div class="col-xl-3 col-lg-6 col-md-6 col-12 text-center">
+                <img class="img-fluid" src="{{ "img/deutsche.svg" | relURL }}" width="282" height="85" loading="lazy" alt="Deutsche Stiftung für Engagement und Ehrenamt">
+            </div>
+        </section>
     </div>
-</main>
 {{ end }}

@@ -1,0 +1,8 @@
+{{ $org := dict "@type" "Organization" "name" site.Title "url" site.BaseURL "logo" ("img/logo.svg" | absURL) }}
+{{ $website := dict "@type" "WebSite" "name" site.Title "url" site.BaseURL "description" site.Params.description }}
+{{ $questions := slice }}
+{{ range hugo.Data.faq }}
+  {{ $questions = $questions | append (dict "@type" "Question" "name" .question "acceptedAnswer" (dict "@type" "Answer" "text" .answer)) }}
+{{ end }}
+{{ $faq := dict "@type" "FAQPage" "mainEntity" $questions }}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" (slice $org $website $faq) | jsonify | safeJS }}</script>

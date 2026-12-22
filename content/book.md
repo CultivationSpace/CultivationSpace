@@ -1,5 +1,6 @@
 +++
 title = "Book a Room"
+description = "Find out how to book a meeting room at Cultivation Space in Berlin, including forum instructions for members and event requests for visitors."
 +++
 
 Only members can book rooms.

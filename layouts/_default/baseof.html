@@ -1,24 +1,14 @@
-<!DOCTYPE html>
-<html lang="{{ .Site.Language }}" itemscope itemtype="http://schema.org/WebPage">
-
+<!doctype html>
+<html lang="{{ site.Language.Lang }}">
 <head>
-    {{ partial "head.html" . }}
+  {{ partial "head.html" . }}
 </head>
-
 <body class="d-flex flex-column min-vh-100">
-
-    <a class="screen-reader-text" href="#content">Skip to content</a>
-
-    {{ partial "header.html" . }}
-
-    <div id="content" class="content">
-        {{ block "main" . }}{{ end }}
-    </div>
-
-    {{ block "footer" . }}
-    {{ partial "footer.html" . }}
-    {{ end }}
-
+  <a class="screen-reader-text" href="#content">Skip to content</a>
+  {{ partial "header.html" . }}
+  <main id="content" tabindex="-1">
+    {{ block "main" . }}{{ end }}
+  </main>
+  {{ partial "footer.html" . }}
 </body>
-
 </html>
