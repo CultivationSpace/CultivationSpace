@@ -176,9 +176,17 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator("#hamburger").focus();
   await page.keyboard.press("Enter");
+  // Check focus after the browser has dispatched the breakpoint change.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())));
   assert(await page.locator("#menu-items a").first().evaluate(a => a === document.activeElement));
   await page.keyboard.press("Escape");
   assert(await page.locator("#hamburger").evaluate(button => button === document.activeElement));
+
+  await page.keyboard.press("Enter");
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.locator('#hamburger[aria-expanded="false"]').waitFor({ state: "attached" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert(!(await page.locator("#menu-items").isVisible()));
 
   const photos = page.locator(".gallery-thumb");
   const viewer = page.locator("#viewer");

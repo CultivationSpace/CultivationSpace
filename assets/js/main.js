@@ -24,7 +24,10 @@ document.addEventListener("keydown", (event) => {
     toggle.focus();
   }
 });
-matchMedia("(min-width: 992px)").addEventListener("change", () => setMenu(false));
+// A delayed change event on entering mobile can follow the first menu click.
+matchMedia("(min-width: 992px)").addEventListener("change", event => {
+  if (event.matches) setMenu(false);
+});
 
 if (viewer?.showModal) {
   const links = document.querySelectorAll(".gallery-thumb");
